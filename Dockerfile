@@ -1,5 +1,6 @@
 # Use the official Rust image as base
-FROM rust:1.75-slim as builder
+# Build stage
+FROM rust:1.88-slim AS builder
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
@@ -35,20 +36,18 @@ RUN useradd -r -s /bin/false appuser
 WORKDIR /app
 
 # Copy the binary from builder stage
-COPY --from=builder /app/target/release/main /app/dependency-analyser
+COPY --from=builder /app/target/release/main /app/main
 
-# Change ownership to non-root user
-RUN chown appuser:appuser /app/dependency-analyser
+# Change ownership and permissions
+RUN chown appuser:appuser /app/main && \
+    chmod +x /app/main
 
 # Switch to non-root user
 USER appuser
 
-# Set the binary as executable
-RUN chmod +x /app/dependency-analyser
-
 # Health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD /app/dependency-analyser --help || exit 1
+    CMD /app/main --help || exit 1
 
 # Default command
-CMD ["/app/dependency-analyser"]
+CMD ["/app/main"]
