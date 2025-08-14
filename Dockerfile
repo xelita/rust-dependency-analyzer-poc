@@ -1,5 +1,5 @@
 # Use the official Rust image as base
-# Build stage
+`# Build stage
 FROM rust:1.88-slim AS builder
 
 # Install system dependencies
